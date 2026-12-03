@@ -2987,12 +2987,31 @@ function drawLine(el, sp) {
   svg.addEventListener('pointerdown', ev => { clearTimeout(TIP_T); move(ev); });
   svg.addEventListener('pointerleave', ev => leaveTip(ev, hideAll));
 }
-/* on touch screens a tapped value stays readable for a moment instead of vanishing on lift */
-let TIP_T = null;
+/* on touch screens a tapped value stays readable for a moment instead of vanishing on lift,
+   but scrolling or tapping anywhere else puts it away at once */
+let TIP_T = null, TIP_FN = null;
 function leaveTip(ev, fn) {
   clearTimeout(TIP_T);
-  if (ev && ev.pointerType === 'touch') TIP_T = setTimeout(fn, 2500); else fn();
+  TIP_FN = fn;
+  if (ev && ev.pointerType === 'touch') TIP_T = setTimeout(dismissTip, 2000); else dismissTip();
 }
+function dismissTip() {
+  clearTimeout(TIP_T);
+  const fn = TIP_FN; TIP_FN = null;
+  if (fn) fn();
+  hideTip();
+  document.querySelectorAll('.xhair, .hdot').forEach(e => { e.style.display = 'none'; });
+}
+(() => {
+  const open = () => { const tp = document.getElementById('tip'); return tp && !tp.hidden; };
+  document.addEventListener('scroll', () => { if (open()) dismissTip(); }, {capture: true, passive: true});
+  window.addEventListener('blur', () => { if (open()) dismissTip(); });
+  document.addEventListener('touchstart', e => {
+    if (!open()) return;
+    const tgt = e.target;
+    if (!(tgt && tgt.closest && tgt.closest('svg[role="img"], .donut'))) dismissTip();
+  }, {capture: true, passive: true});
+})();
 
 /* ---------- bars (single or grouped), rounded data-end, square baseline ---------- */
 function barPath(x, yb, yt, w, r) {
