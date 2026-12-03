@@ -710,6 +710,10 @@ button.mb-bud:hover { background: color-mix(in srgb, var(--pk) 90%, var(--pk-ink
 .qk-b { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; }
 .qk-b:hover { border-color: var(--ink-3); }
 .qk-b b { font-weight: 750; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.moved { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: var(--em); color: var(--em-ink); text-decoration: none; font-size: 14px; line-height: 1.35; }
+.moved b { font-weight: 800; }
+.moved span { flex: 1; min-width: 12em; color: var(--em-2); }
+.moved i { font-style: normal; font-weight: 800; font-size: 16px; }
 @media (min-width: 761px) { .qk-b:nth-child(n+6) { display: none; } }
 /* ---------- "More" sheet ---------- */
 .more-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
@@ -976,6 +980,7 @@ button, .btn, .link, .tab, .mt, .chip, .seg button { touch-action: manipulation;
 .auth-msg { margin: 0; padding: 11px 13px; border-radius: 10px; font-size: 14px; line-height: 1.45; font-weight: 550; }
 .auth-msg.bad { background: color-mix(in srgb, var(--st-crit) 12%, var(--surface)); color: var(--st-crit); }
 .auth-msg.good { background: var(--accent-soft); color: var(--accent-strong); }
+.auth-forgot { align-self: flex-end; margin-top: 2px; font-size: 13.5px; }
 .auth-sw { margin: 4px 0 0; text-align: center; color: var(--ink-3); font-size: 14.5px; }
 .auth-sw .link { font-size: 14.5px; }
 @media (min-width: 761px) {
@@ -4714,6 +4719,12 @@ Object.assign(UZ, {
   'Install': 'O‘rnatish', 'Not now': 'Keyin',
   'Offline — showing the last saved copy.': 'Internet yo‘q — oxirgi saqlangan nusxa ko‘rsatilyapti.',
   'Telegram sync is linked to another Hamyon account.': 'Telegram boshqa Hamyon akkauntiga ulangan.',
+  'Forgot password?': 'Parolni unutdingizmi?',
+  'Type your email above first.': 'Avval yuqoriga emailingizni yozing.',
+  'We sent a reset link to {email}. Open it on this phone.': '{email} manziliga parolni tiklash havolasini yubordik. Uni shu telefonda oching.',
+  'This email already has an account (for example from Second Brain). Sign in with that password or tap “Forgot password?”.': 'Bu email bilan akkaunt bor (masalan, Second Brain’dan). O‘sha parol bilan kiring yoki “Parolni unutdingizmi?”ni bosing.',
+  'Set a new password': 'Yangi parol o‘rnating', 'New password': 'Yangi parol', 'Save and continue': 'Saqlash va davom etish',
+  'Wrong email or password. Forgot it? Tap “Forgot password?”.': 'Email yoki parol noto‘g‘ri. Esdan chiqqan bo‘lsa, “Parolni unutdingizmi?”ni bosing.',
   'Telegram (Jarvis) is off for now — its database (AI COACH) is paused.': 'Telegram (Jarvis) hozircha o‘chiq — uning bazasi (AI COACH) to‘xtatilgan.'
 });
 
@@ -4859,9 +4870,14 @@ async function webAuthGate() {
     webAuthRender('signin', t('No internet connection.'));
     return new Promise(() => {});
   }
+  WEB.recovery = /type=recovery/.test(location.hash + location.search);
   WEB.client = window.supabase.createClient(SUPA_URL, SUPA_KEY, {auth: {persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: WEB_TOKEN}});
+  WEB.client.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') WEB.recovery = true; });
   try {
     const {data} = await WEB.client.auth.getSession();
+    if (data && data.session && (WEB.recovery || /type=recovery/.test(location.hash))) {
+      return new Promise(done => { WEB.done = done; document.getElementById('auth').hidden = false; webAuthRender('reset'); });
+    }
     if (data && data.session) { WEB.user = data.session.user; return true; }
   } catch (e) { /* offline with an expired token: fall back below */ }
   const u = webStoredUser();
@@ -4871,17 +4887,28 @@ async function webAuthGate() {
 function webAuthRender(mode, msg, kind) {
   const el = document.getElementById('auth');
   const up = mode === 'signup';
-  el.innerHTML = `<div class="auth-top"><div class="auth-mark">${BRAND}</div><h1>Hamyon</h1><p>${esc(t('Your money in one place.'))}</p></div>
+  const top = `<div class="auth-top"><div class="auth-mark">${BRAND}</div><h1>Hamyon</h1><p>${esc(t('Your money in one place.'))}</p></div>`;
+  if (mode === 'reset') {
+    el.innerHTML = `${top}<form class="auth-f" id="auth-f" novalidate><h2>${esc(t('Set a new password'))}</h2>
+      <div class="fld"><label for="au-pass">${esc(t('New password'))}</label><input id="au-pass" type="password" autocomplete="new-password" minlength="6" required><p class="hint">${esc(t('At least 6 characters'))}</p></div>
+      <p class="auth-msg bad" id="au-msg" hidden></p>
+      <button type="submit" class="btn primary auth-go" id="au-go">${esc(t('Save and continue'))}</button></form>`;
+    document.getElementById('auth-f').addEventListener('submit', e => { e.preventDefault(); webAuthNewPass(); });
+    return;
+  }
+  el.innerHTML = `${top}
   <form class="auth-f" id="auth-f" data-mode="${mode}" novalidate>
     <h2>${esc(up ? t('Create account') : t('Sign in'))}</h2>
     <div class="fld"><label for="au-email">${esc(t('Email'))}</label><input id="au-email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" required></div>
-    <div class="fld"><label for="au-pass">${esc(t('Password'))}</label><input id="au-pass" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="6" required>${up ? `<p class="hint">${esc(t('At least 6 characters'))}</p>` : ''}</div>
+    <div class="fld"><label for="au-pass">${esc(t('Password'))}</label><input id="au-pass" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" minlength="6" required>${up ? `<p class="hint">${esc(t('At least 6 characters'))}</p>` : `<button type="button" class="link auth-forgot" id="au-forgot">${esc(t('Forgot password?'))}</button>`}</div>
     <p class="auth-msg ${kind || 'bad'}" id="au-msg" ${msg ? '' : 'hidden'}>${esc(msg || '')}</p>
     <button type="submit" class="btn primary auth-go" id="au-go">${esc(up ? t('Create account') : t('Sign in'))}</button>
     <p class="auth-sw">${esc(up ? t('Already have an account?') : t('No account yet?'))} <button type="button" class="link" id="au-sw">${esc(up ? t('Sign in') : t('Create account'))}</button></p>
   </form>`;
   const f = document.getElementById('auth-f');
-  document.getElementById('au-sw').addEventListener('click', () => webAuthRender(up ? 'signin' : 'signup'));
+  document.getElementById('au-sw').addEventListener('click', () => { const v = document.getElementById('au-email').value; webAuthRender(up ? 'signin' : 'signup'); document.getElementById('au-email').value = v; });
+  const fg = document.getElementById('au-forgot');
+  if (fg) fg.addEventListener('click', webForgot);
   f.addEventListener('submit', e => { e.preventDefault(); webAuthSubmit(up); });
 }
 async function webAuthSubmit(up) {
@@ -4900,12 +4927,14 @@ async function webAuthSubmit(up) {
       const m = String(r.error.message || '');
       if (/confirm/i.test(m)) say(t('Confirm your email first — open the link in the letter we sent.'));
       else if (/registered|exists/i.test(m)) say(t('This email is already registered. Sign in instead.'));
-      else if (/invalid/i.test(m)) say(t('Wrong email or password.'));
+      else if (/invalid/i.test(m)) say(t('Wrong email or password. Forgot it? Tap “Forgot password?”.'));
       else if (/fetch|network/i.test(m)) say(t('No internet connection.'));
       else say(m || t('Something went wrong. Try again.'));
       return;
     }
     const session = r.data && r.data.session;
+    const known = up && !session && r.data && r.data.user && Array.isArray(r.data.user.identities) && !r.data.user.identities.length;
+    if (known) { webAuthRender('signin', t('This email already has an account (for example from Second Brain). Sign in with that password or tap “Forgot password?”.'), 'good'); document.getElementById('au-email').value = email; return; }
     if (!session) { webAuthRender('signin', t('Check your email: open the link in the letter, then come back and sign in.'), 'good'); document.getElementById('au-email').value = email; return; }
     WEB.user = session.user;
     document.getElementById('auth').hidden = true;
@@ -4938,6 +4967,35 @@ function webInstallHint() {
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+
+async function webForgot() {
+  const email = document.getElementById('au-email').value.trim().toLowerCase();
+  const msg = document.getElementById('au-msg');
+  const say = (text, kind) => { msg.textContent = text; msg.className = 'auth-msg ' + (kind || 'bad'); msg.hidden = false; };
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say(t('Type your email above first.')); document.getElementById('au-email').focus(); return; }
+  try {
+    const r = await WEB.client.auth.resetPasswordForEmail(email, {redirectTo: location.origin + location.pathname});
+    if (r.error) { say(String(r.error.message || t('Something went wrong. Try again.'))); return; }
+    say(t('We sent a reset link to {email}. Open it on this phone.', {email}), 'good');
+  } catch (e) { say(navigator.onLine ? t('Something went wrong. Try again.') : t('No internet connection.')); }
+}
+async function webAuthNewPass() {
+  const password = document.getElementById('au-pass').value;
+  const msg = document.getElementById('au-msg'), go = document.getElementById('au-go');
+  const say = text => { msg.textContent = text; msg.hidden = false; };
+  if (password.length < 6) { say(t('At least 6 characters')); return; }
+  go.disabled = true;
+  try {
+    const r = await WEB.client.auth.updateUser({password});
+    if (r.error) { say(String(r.error.message || t('Something went wrong. Try again.'))); return; }
+    WEB.recovery = false;
+    WEB.user = r.data.user;
+    try { history.replaceState(null, '', location.pathname); } catch (e) { /* ignore */ }
+    document.getElementById('auth').hidden = true;
+    if (WEB.done) WEB.done(true);
+  } catch (e) { say(navigator.onLine ? t('Something went wrong. Try again.') : t('No internet connection.')); }
+  finally { if (go.isConnected) go.disabled = false; }
 }
 
 /* ---- 11-app.js ---- */
