@@ -4706,7 +4706,7 @@ function tgCard() {
       <p class="fine">${esc(t('The bot shows a card; after ✅ the transaction waits in your private inbox until this page is open, then it is added here and marked with the Telegram icon. Voice notes and forwarded bank messages work too. /hamyon in the bot shows this month.'))}</p>`});
 }
 
-const SUPA_URL = "https://ztueoxsbaqsfrdyfvuiz.supabase.co", SUPA_KEY = "sb_publishable_cH0zJCINjQ4btqj4jempUA_UY8Vnlbi", SUPA_REF = "ztueoxsbaqsfrdyfvuiz", WEB_TG = false;
+const SUPA_URL = "https://ztueoxsbaqsfrdyfvuiz.supabase.co", SUPA_KEY = "sb_publishable_cH0zJCINjQ4btqj4jempUA_UY8Vnlbi", SUPA_REF = "ztueoxsbaqsfrdyfvuiz", WEB_TG = true;
 /* ---- 10c-web.js ---- */
 /* =====================================================================
    Standalone web app (installed on the phone's home screen).
@@ -4847,7 +4847,7 @@ async function webStoreInit(prefs) {
 
 async function webTgCall(ack, cancelAck, profile) {
   const ok = ids => ids.filter(id => TG_ID.test(id));
-  try { return await webRpc('hamyon_tg_sync', {p_ack: ok(ack), p_cancel: ok(cancelAck), p_profile: profile}) || {}; }
+  try { return await webRpc('hamyon_k_tg_sync', {p_ack: ok(ack), p_cancel: ok(cancelAck), p_profile: profile}) || {}; }
   catch (e) { throw {code: e.code === 'unavailable' ? 'upstream_error' : e.code, message: e.message}; }
 }
 

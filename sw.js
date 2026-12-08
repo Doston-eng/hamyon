@@ -1,5 +1,5 @@
 /* Hamyon service worker: the app shell works offline; data calls always go to Supabase */
-const VERSION = 'hamyon-4';
+const VERSION = 'hamyon-5';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
