@@ -684,6 +684,34 @@ button.mb-bud:hover { background: color-mix(in srgb, var(--pk) 90%, var(--pk-ink
 .rl-v.neg { color: var(--neg); }
 .rl-s { font-size: 13px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1px; }
 .rl-d { font-size: 13px; color: var(--ink-3); text-align: right; white-space: nowrap; }
+/* upcoming income and payments */
+.pl-sum { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 20px; margin: 0 0 16px; }
+.pl-sum div { min-width: 0; }
+.pl-sum dt { font-size: 13px; color: var(--ink-3); }
+.pl-sum dd { margin: 2px 0 0; font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
+.pl-sum dd.in, .pl-h .in { color: var(--pos); }
+.pl-sum dd.neg, .pl-h .neg, .pl-f .neg { color: var(--neg); }
+.pl-m { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.pl-col { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 10px 14px; }
+.pl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.pl-h b { font-size: 15px; }
+.pl-h span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-e { margin: 0; color: var(--ink-3); font-size: 13px; }
+.pl-f { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-3); }
+.pl-f b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.rl.pl li { grid-template-columns: minmax(0, 1fr) auto 32px; column-gap: 8px; }
+.rl.pl .rl-n { grid-area: 1 / 1; } .rl.pl .rl-v { grid-area: 1 / 2; } .rl.pl .rl-s { grid-area: 2 / 1; } .rl.pl .rl-d { grid-area: 2 / 2; }
+.rl.pl .rl-s .pill { height: 18px; font-size: 11px; padding: 0 5px; }
+.pl-ok { grid-area: 1 / 3 / span 2 / 4; align-self: center; justify-self: end; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); display: grid; place-items: center; cursor: pointer; }
+.pl-ok:hover, .pl-ok:focus-visible { color: var(--pos); background: var(--pos-soft); }
+.pl-ok .ic { width: 22px; height: 22px; }
+.pl-ok.off { cursor: default; background: none; }
+@media (max-width: 760px) {
+  .pl-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pl-sum dd { font-size: 18px; }
+  .pl-m { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 88%; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; margin: 0 -16px; padding: 0 16px; scroll-padding: 0 16px; }
+  .pl-m::-webkit-scrollbar { display: none; }
+  .pl-col { scroll-snap-align: start; }
+}
 .rk[data-act] .rk-n > span:last-child { text-decoration-color: var(--ink-3); }
 @media (max-width: 1100px) {
   .mbox { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; }
@@ -1904,6 +1932,31 @@ Object.assign(UZ, {
 });
 
 Object.assign(UZ, {
+  "Upcoming income and payments": "Kutilayotgan kirim va to‘lovlar",
+  "By month. Everyday spending is not included.": "Oyma-oy. Kundalik xarajatlar kirmagan.",
+  "Plan income": "Kirim rejasi",
+  "Nothing planned yet. Add money you expect to receive; debts with a monthly payment and a due day show up here too.": "Hali reja yo‘q. Kutilayotgan pullarni qo‘shing — oylik to‘lovi va sanasi bor qarzlar ham shu yerda chiqadi.",
+  "Debt payment": "Qarz to‘lovi",
+  "Mark as received": "Tushdi deb belgilash",
+  "Overdue": "Kechikdi",
+  "Nothing planned": "Reja yo‘q",
+  "At month end": "Oy oxirida",
+  "Cash now": "Hozirgi pul",
+  "Expected in": "Kutilayotgan kirim",
+  "Payments due": "To‘lanadigan",
+  "Left at the end of {m}": "{m} oxirida qoladi",
+  "Edit planned income": "Kirim rejasini tahrirlash",
+  "e.g. Client payment, Salary": "Masalan: Mijoz to‘lovi, Oylik",
+  "Expected date": "Kutilgan sana",
+  "Comes to account": "Qaysi hisobga tushadi",
+  "Decide when it arrives": "Tushganda tanlayman",
+  "Already received.": "Bu pul allaqachon tushgan.",
+  "Received": "Tushdi",
+  "Give the plan a name.": "Rejaga nom bering.",
+  "Plan saved": "Reja saqlandi",
+  "Plan updated": "Reja yangilandi",
+  "Delete plan": "Rejani o‘chirish",
+  "Plan deleted": "Reja o‘chirildi",
   "Cash at the end of {m}": "{m} oxiridagi pul",
   "Income − expenses": "Daromad − xarajat",
   "Set a monthly limit and Hamyon shows how much you can spend each day.": "Oylik limit qo‘ying — Hamyon har kuni qancha sarflash mumkinligini ko‘rsatadi.",
@@ -1975,7 +2028,7 @@ const N = (g, k) => t((NAMES[g] || {})[k] || k || '');
 function emptyState() {
   return {
     settings: {lang: 'uz', theme: 'system', displayCur: 'UZS', rates: Object.assign({}, DEFAULT_RATES), ratesDate: RATES_DATE, efMonths: 6},
-    accounts: {}, holdings: {}, debts: {}, assets: {}, goals: {}, budgets: {}, tx: {}
+    accounts: {}, holdings: {}, debts: {}, assets: {}, goals: {}, plans: {}, budgets: {}, tx: {}
   };
 }
 
@@ -2664,7 +2717,7 @@ const LS_DATA = 'hamyon.data.v1', LS_PREFS = 'hamyon.prefs.v1';
 const Store = {backend: 'local', sample: true, ready: false, db: null, uid: null, docs: {}, pending: {}, inflight: {},
   timer: null, flushing: false, again: false, suspend: false, sync: 'idle', lastSig: '', unsub: null};
 
-const KINDS = ['accounts', 'holdings', 'debts', 'assets', 'goals'];
+const KINDS = ['accounts', 'holdings', 'debts', 'assets', 'goals', 'plans'];
 function coreDoc(s) {
   const d = {v: 1, settings: clone(s.settings), budgets: clone(s.budgets)};
   KINDS.forEach(k => { d[k] = {}; Object.values(s[k]).forEach(r => { d[k][r.id] = Object.assign(clone(r), {_del: 0}); }); });
@@ -3389,6 +3442,7 @@ const opt = (v, label, sel) => `<option value="${esc(v)}"${v === sel ? ' selecte
 VIEWS.dashboard = () => {
   const p = periodOf(UI.month), f = flows(p.from, p.to), fp = flows(p.prev.from, p.prev.to), st = periodStocks(p);
   return `<div class="stack-v"><section class="mbox" aria-label="${esc(fmtMonth(p.ym))}">${cashBlock(p, f, st)}${budgetBlock(p)}${spendChart(p, f, fp)}</section>
+    ${planPanel()}
     <div class="row r-11 home-r1">${homeCats(p, f)}${homeRecent()}</div>
     <div class="row r-11">${homeAccounts()}${goalsPanel()}</div></div>`;
 };
@@ -3489,6 +3543,64 @@ function homeAccounts() {
     return `<li data-act="editAccount" data-id="${a.id}" tabindex="0"><span class="rl-n"><span>${esc(a.name)}</span></span><span class="rl-v${bal < 0 ? ' neg' : ''}">${esc(money(bal, a.currency, {whole: a.currency === 'UZS'}))}</span><span class="rl-s">${esc(N('acc', a.type))}</span><span class="rl-d">${a.currency !== dispCur() ? '≈ ' + esc(MC(toBase(bal, a.currency))) : ''}</span></li>`;
   }).join('');
   return card({title, sub: esc(t('Balances right now')), actions: linkBtn(accs.length > 6 ? t('All {n} accounts', {n: accs.length}) : t('Net worth'), 'accounts'), body: `<ul class="rl">${li}</ul>`});
+}
+
+/* ---------- money expected and money due: planned income + scheduled debt payments ---------- */
+function plansList() { return memo('pl', () => Object.values(S.plans).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0)); }
+const planDone = p => !!(p.done && S.tx[p.done]);
+function liquidNow() { return sum(accountsList().filter(a => LIQUID.has(a.type)).map(a => toBase(accBal(a.id), a.currency))); }
+function upcoming(months) {
+  return memo('up' + months, () => {
+    const today = todayStr(), last = monthEnd(addMonths(ymOf(today), months - 1)), items = [];
+    plansList().forEach(p => {
+      if (planDone(p) || p.date > last) return;
+      items.push({kind: 'plan', id: p.id, date: p.date < today ? today : p.date, due: p.date, late: p.date < today, name: p.name, amount: +p.amount || 0, currency: p.currency, sign: 1});
+    });
+    debtsList().forEach(d => {
+      const di = debtInfo(d), P = +d.payment || 0;
+      if (!di.due || !(P > 0)) return;
+      let left = di.bal, ym = ymOf(di.due), n = 0;
+      while (left > 0.005 && n < 60) {
+        const date = ym + '-' + pad2(Math.min(clamp(+d.dueDay, 1, 31), daysInMonth(ym)));
+        if (date > last) break;
+        const amt = roundCur(Math.min(P, left), d.currency);
+        items.push({kind: 'debt', id: d.id, date, due: date, late: false, name: d.name, amount: amt, currency: d.currency, sign: -1, first: n === 0});
+        left -= amt; ym = addMonths(ym, 1); n++;
+      }
+    });
+    return items.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : b.sign - a.sign);
+  });
+}
+function planPanel() {
+  const title = t('Upcoming income and payments'), add = btn(ICON.plus + esc(t('Plan income')), 'addPlan', '', 'sm');
+  const all = upcoming(6);
+  if (!all.length) return card({title, actions: add, body: empty(t('Nothing planned yet. Add money you expect to receive; debts with a monthly payment and a due day show up here too.'))});
+  const cym = ymOf(todayStr()), lastYm = ymOf(all[all.length - 1].date);
+  const curs = [...new Set(all.map(i => i.currency))], cur = curs.length === 1 ? curs[0] : dispCur();
+  const fmt = (v, o) => money(v, cur, Object.assign({whole: true}, o || {}));
+  const start = fromBase(liquidNow(), cur);
+  let bal = start, inT = 0, outT = 0;
+  const months = [];
+  for (let ym = cym; ym <= lastYm; ym = addMonths(ym, 1)) {
+    const its = all.filter(i => ymOf(i.date) === ym);
+    const inc = sum(its.filter(i => i.sign > 0).map(i => conv(i.amount, i.currency, cur)));
+    const out = sum(its.filter(i => i.sign < 0).map(i => conv(i.amount, i.currency, cur)));
+    bal += inc - out; inT += inc; outT += out;
+    months.push({ym, its, net: inc - out, end: bal});
+  }
+  const row = i => {
+    const isPlan = i.kind === 'plan', p = isPlan ? S.plans[i.id] : null, a = p && S.accounts[p.accountId];
+    const sub = isPlan ? [N('src', p.category || 'other'), a && a.name].filter(Boolean).join(' · ') : t('Debt payment');
+    const ok = isPlan ? `<button type="button" class="pl-ok" data-act="planGot" data-id="${i.id}" aria-label="${esc(t('Mark as received'))}" title="${esc(t('Mark as received'))}">${ICON.check}</button>`
+      : i.first ? `<button type="button" class="pl-ok" data-act="planPay" data-id="${i.id}" aria-label="${esc(t('Record payment'))}" title="${esc(t('Record payment'))}">${ICON.check}</button>` : '<span class="pl-ok off"></span>';
+    return `<li data-act="${isPlan ? 'editPlan' : 'editDebt'}" data-id="${i.id}" tabindex="0"><span class="rl-n">${dot(isPlan ? 'var(--pos)' : 'var(--neg)')}<span>${esc(i.name)}</span></span><span class="rl-v ${isPlan ? 'in' : 'neg'}">${i.sign > 0 ? '+' : '−'}${esc(money(i.amount, i.currency, {whole: true}))}</span><span class="rl-s">${i.late ? `<span class="pill warn">${esc(t('Overdue'))}</span> ` : ''}${esc(sub)}</span><span class="rl-d">${esc(fmtDate(i.due).replace(/,? \d{4}$/, ''))}</span>${ok}</li>`;
+  };
+  const cols = months.map(m => `<section class="pl-col"><header class="pl-h"><b>${esc(m.ym.slice(0, 4) === cym.slice(0, 4) ? fmtMonthName(m.ym) : fmtMonth(m.ym))}</b><span class="${m.net > 0 ? 'in' : m.net < 0 ? 'neg' : ''}">${m.net ? (m.net > 0 ? '+' : '−') + esc(fmt(Math.abs(m.net))) : '0'}</span></header>
+    ${m.its.length ? `<ul class="rl pl">${m.its.map(row).join('')}</ul>` : `<p class="pl-e">${esc(t('Nothing planned'))}</p>`}
+    <footer class="pl-f"><span>${esc(t('At month end'))}</span><b class="${m.end < 0 ? 'neg' : ''}">${esc(fmt(m.end))}</b></footer></section>`).join('');
+  const sum4 = [[t('Cash now'), fmt(start), ''], [t('Expected in'), '+' + fmt(inT), 'in'], [t('Payments due'), '−' + fmt(outT), 'neg'], [t('Left at the end of {m}', {m: mName(lastYm)}), fmt(bal), bal < 0 ? 'neg' : '']];
+  const strip = `<dl class="pl-sum">${sum4.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd class="${c}">${esc(v)}</dd></div>`).join('')}</dl>`;
+  return card({title, sub: esc(t('By month. Everyday spending is not included.')), actions: add, cls: 'pl-card', body: strip + `<div class="pl-m">${cols}</div>`});
 }
 
 function nwPanel(big) {
@@ -4196,6 +4308,7 @@ function txSave(again) {
   const prev = TXF.orig || null;
   const before = type === 'expense' ? budgetRows(ymOf(rec.date)).find(r => r.cat === rec.category) : null;
   putTx(rec);
+  if (!prev && type === 'income' && TXF.planId && S.plans[TXF.planId]) putRec('plans', Object.assign(clone(S.plans[TXF.planId]), {done: rec.id}));
   const label = type === 'expense' || type === 'income' ? N(type === 'expense' ? 'cat' : 'src', rec.category) : txCatLabel(rec).label;
   toast(t(prev ? '{type} updated · {amt} · {what}' : '{type} saved · {amt} · {what}', {type: N('type', type), amt: money(rec.amount, rec.currency), what: label}), {action: {label: t('Undo'), fn: () => { if (prev) putTx(prev); else delTx(rec.id); rerender(); }}});
   if (before && before.budget > 0) {
@@ -4204,7 +4317,7 @@ function txSave(again) {
     if (la > lb) setTimeout(() => toast(la === 3 ? t('{cat} is over budget: {pct} used.', {cat: N('cat', rec.category), pct: pct(after.pct, 0)}) : t('{cat} budget: {pct} used.', {cat: N('cat', rec.category), pct: pct(after.pct, 0)}), {kind: la === 3 ? 'err' : 'warn', ms: 7000}), 250);
   }
   if (again) {
-    Object.assign(TXF, {id: null, amount: '', note: '', toAmount: '', xAmount: '', toAmountTouched: false, xAmountTouched: false, ts: null, orig: null});
+    Object.assign(TXF, {id: null, amount: '', note: '', toAmount: '', xAmount: '', toAmountTouched: false, xAmountTouched: false, ts: null, orig: null, planId: null});
     renderModal(true);
   } else closeModal();
   rerender();
@@ -4422,6 +4535,54 @@ function deleteGoal() {
   const id = MODAL.id, g = S.goals[id];
   confirmBox({title: t('Delete {name}?', {name: g.name}), danger: true, ok: t('Delete goal'), text: t('Your accounts and transactions are not affected.'),
     onOk: () => { delRec('goals', id); closeModal(); toast(t('Goal deleted')); rerender(); }});
+}
+function openPlan(id) {
+  const p = id ? S.plans[id] : null;
+  const usd = accountsList().find(a => a.currency === 'USD' && LIQUID.has(a.type));
+  openModal({title: p ? t('Edit planned income') : t('Plan income'), cls: 'm-md', id, submit: savePlan,
+    body: () => `<form class="frm" onsubmit="return false">${field('p-name', t('Name'), input('p-name', p ? p.name : '', `maxlength="60" placeholder="${esc(t('e.g. Client payment, Salary'))}" data-autofocus`))}
+      <div class="f2">${field('p-amt', t('Amount'), input('p-amt', p ? fmtInput(p.amount) : '', 'inputmode="decimal" autocomplete="off" placeholder="0"'))}${field('p-cur', t('Currency'), selectHTML('p-cur', curOptions(), p ? p.currency : usd ? 'USD' : 'UZS'))}</div>
+      <div class="f2">${field('p-date', t('Expected date'), input('p-date', p ? p.date : '', 'type="date"'))}${field('p-src', t('Source'), selectHTML('p-src', INC_SRCS.map(k => [k, N('src', k)]), p ? p.category || 'other' : 'freelance'))}</div>
+      ${field('p-acc', t('Comes to account'), selectHTML('p-acc', [['', t('Decide when it arrives')]].concat(accountsList().map(a => [a.id, a.name + ' · ' + a.currency])), p ? p.accountId || '' : usd ? usd.id : ''))}
+      ${p && planDone(p) ? `<p class="notice">${esc(t('Already received.'))}</p>` : ''}<p class="err" id="m-err" role="alert"></p></form>`,
+    foot: () => footBtns({del: p ? 'planDelete' : null, alt: p && !planDone(p) ? ['planGotM', t('Received')] : null, ok: 'planSave'})});
+}
+function readPlan() {
+  const id = MODAL.id, p = id ? S.plans[id] : null;
+  const name = val('p-name').trim();
+  if (!name) return modalErr(t('Give the plan a name.'));
+  const amt = parseAmount(val('p-amt') || '0');
+  if (!(amt > 0)) return modalErr(t('Enter an amount greater than zero.'));
+  const date = val('p-date');
+  if (!validDate(date)) return modalErr(t('Choose a valid date.'));
+  const c = val('p-cur'), acc = val('p-acc') || null;
+  const rec = p ? clone(p) : {id: uid('p'), type: 'income', done: 0};
+  Object.assign(rec, {name, amount: roundCur(amt, c), currency: c, date, category: val('p-src'), accountId: acc && S.accounts[acc] ? acc : null});
+  return rec;
+}
+function savePlan() {
+  const p = MODAL.id ? S.plans[MODAL.id] : null, rec = readPlan();
+  if (!rec) return;
+  putRec('plans', rec); closeModal(); toast(p ? t('Plan updated') : t('Plan saved')); rerender();
+}
+function deletePlan() {
+  const id = MODAL.id, p = S.plans[id];
+  confirmBox({title: t('Delete {name}?', {name: p.name}), danger: true, ok: t('Delete plan'), text: t('Your accounts and transactions are not affected.'),
+    onOk: () => { delRec('plans', id); closeModal(); toast(t('Plan deleted')); rerender(); }});
+}
+/* turn a plan into a real income transaction (the form opens prefilled; saving marks the plan received) */
+function planReceive(id) {
+  const p = S.plans[id]; if (!p) return;
+  const pick = S.accounts[p.accountId] || accountsList().filter(a => a.currency === p.currency && LIQUID.has(a.type)).sort((x, y) => accBal(y.id) - accBal(x.id))[0] || S.accounts[defaultAccount('income')];
+  const amount = pick && pick.currency !== p.currency ? roundCur(conv(p.amount, p.currency, pick.currency), pick.currency) : p.amount;
+  openTx(null, {type: 'income', amount: fmtInput(amount), category: p.category || 'other', accountId: pick ? pick.id : null, note: p.name, planId: p.id, accTouched: !!pick});
+}
+function planPayDebt(id) {
+  const d = S.debts[id]; if (!d) return;
+  const pick = accountsList().filter(a => a.currency === d.currency && LIQUID.has(a.type)).sort((x, y) => accBal(y.id) - accBal(x.id))[0] || S.accounts[defaultAccount('debt')];
+  const due = Math.min(+d.payment || 0, debtBal(d.id));
+  const amount = pick && pick.currency !== d.currency ? roundCur(conv(due, d.currency, pick.currency), pick.currency) : due;
+  openTx(null, {type: 'debt', dir: 'pay', debtId: d.id, amount: amount ? fmtInput(amount) : '', accountId: pick ? pick.id : null, accTouched: !!pick});
 }
 function openGoalAdd(id) {
   const g = S.goals[id]; if (!g) return;
@@ -5083,6 +5244,13 @@ const ACTIONS = {
   debtSave: () => saveDebt(),
   debtDelete: () => deleteDebt(),
   payDebt: el => { const d = S.debts[el.dataset.id]; if (d) openTx(null, {type: 'debt', dir: 'pay', debtId: d.id, amount: fmtInput(d.payment || '')}); },
+  addPlan: () => openPlan(null),
+  editPlan: el => openPlan(el.dataset.id),
+  planSave: () => savePlan(),
+  planDelete: () => deletePlan(),
+  planGot: el => planReceive(el.dataset.id),
+  planGotM: () => { const rec = readPlan(); if (!rec) return; putRec('plans', rec); planReceive(rec.id); },
+  planPay: el => planPayDebt(el.dataset.id),
   addGoal: () => openGoal(null),
   editGoal: el => openGoal(el.dataset.id),
   goalSave: () => saveGoal(),
