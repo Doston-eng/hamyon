@@ -691,18 +691,19 @@ button.mb-bud:hover { background: color-mix(in srgb, var(--pk) 90%, var(--pk-ink
 .pl-sum dd { margin: 2px 0 0; font-size: 20px; font-weight: 750; font-variant-numeric: tabular-nums; letter-spacing: -.01em; white-space: nowrap; }
 .pl-sum dd.in, .pl-h .in { color: var(--pos); }
 .pl-sum dd.neg, .pl-h .neg, .pl-f .neg { color: var(--neg); }
-.pl-m { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-.pl-col { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px 12px 10px 14px; }
+.pl-m { display: grid; grid-template-columns: repeat(auto-fit, minmax(205px, 1fr)); gap: 10px; }
+.pl-col { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 12px 10px 10px 12px; }
 .pl-h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
 .pl-h b { font-size: 15px; }
 .pl-h span { font-weight: 700; font-variant-numeric: tabular-nums; }
-.pl-e { margin: 0; color: var(--ink-3); font-size: 13px; }
+.pl-e { margin: -2px 0 8px; color: var(--ink-3); font-size: 13px; }
 .pl-f { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--ink-3); }
 .pl-f b { color: var(--ink); font-variant-numeric: tabular-nums; }
-.rl.pl li { grid-template-columns: minmax(0, 1fr) auto 32px; column-gap: 8px; }
+.rl.pl li { grid-template-columns: minmax(0, 1fr) auto 28px; column-gap: 6px; }
+.rl.pl .rl-n { align-items: baseline; } .rl.pl .rl-n > span { white-space: normal; overflow-wrap: break-word; line-height: 1.25; font-size: 14px; } .rl.pl .rl-n .dot { flex: none; transform: translateY(-1px); }
 .rl.pl .rl-n { grid-area: 1 / 1; } .rl.pl .rl-v { grid-area: 1 / 2; } .rl.pl .rl-s { grid-area: 2 / 1; } .rl.pl .rl-d { grid-area: 2 / 2; }
 .rl.pl .rl-s .pill { height: 18px; font-size: 11px; padding: 0 5px; }
-.pl-ok { grid-area: 1 / 3 / span 2 / 4; align-self: center; justify-self: end; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); display: grid; place-items: center; cursor: pointer; }
+.pl-ok { grid-area: 1 / 3 / span 2 / 4; align-self: center; justify-self: end; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink-3); display: grid; place-items: center; cursor: pointer; }
 .pl-ok:hover, .pl-ok:focus-visible { color: var(--pos); background: var(--pos-soft); }
 .pl-ok .ic { width: 22px; height: 22px; }
 .pl-ok.off { cursor: default; background: none; }
@@ -1939,7 +1940,7 @@ Object.assign(UZ, {
   "Debt payment": "Qarz to‘lovi",
   "Mark as received": "Tushdi deb belgilash",
   "Overdue": "Kechikdi",
-  "Nothing planned": "Reja yo‘q",
+  "{m}: nothing planned": "{m}: reja yo‘q",
   "At month end": "Oy oxirida",
   "Cash now": "Hozirgi pul",
   "Expected in": "Kutilayotgan kirim",
@@ -2284,7 +2285,7 @@ const budgetLevel = pc => pc == null ? 0 : pc >= 1 ? 3 : pc >= 0.9 ? 2 : pc >= 0
 
 /* ---------- debts ---------- */
 function debtInfo(d) {
-  const bal = debtBal(d.id), orig = +d.original || 0;
+  const bal = debtBal(d.id), orig = +d.original || 0, skips = new Set(d.skipMonths || []);
   const today = todayStr(), cym = ymOf(today), day = +today.slice(8);
   const paidThisMonth = txs().some(x => x.type === 'debt' && x.debtId === d.id && x.dir !== 'borrow' && ymOf(x.date) === cym);
   let due = null;
@@ -2292,6 +2293,7 @@ function debtInfo(d) {
     const dd = clamp(+d.dueDay, 1, 31);
     let ym = cym;
     if (day > Math.min(dd, daysInMonth(cym)) || paidThisMonth) ym = addMonths(cym, 1);
+    for (let k = 0; skips.has(ym) && k < 36; k++) ym = addMonths(ym, 1);
     due = ym + '-' + pad2(Math.min(dd, daysInMonth(ym)));
   }
   const P = +d.payment || 0, r = (+d.rate || 0) / 1200;
@@ -2302,7 +2304,11 @@ function debtInfo(d) {
     else if (P > bal * r) payoff = {months: Math.ceil(-Math.log(1 - r * bal / P) / Math.log(1 + r))};
     else payoff = {never: true};
   }
-  if (payoff && payoff.months != null) payoff.ym = addMonths(cym, payoff.months);
+  if (payoff && payoff.months != null) {
+    let ym = cym;
+    if (payoff.months > 0) { ym = due ? ymOf(due) : addMonths(cym, 1); for (let k = payoff.months - 1; k > 0;) { ym = addMonths(ym, 1); if (!skips.has(ym)) k--; } }
+    payoff.ym = ym;
+  }
   return {bal, orig, repaid: orig > 0 ? clamp(1 - bal / orig, 0, 1) : null, due, paidThisMonth, payoff};
 }
 function debtSummary() {
@@ -3559,8 +3565,10 @@ function upcoming(months) {
     debtsList().forEach(d => {
       const di = debtInfo(d), P = +d.payment || 0;
       if (!di.due || !(P > 0)) return;
+      const skips = new Set(d.skipMonths || []);
       let left = di.bal, ym = ymOf(di.due), n = 0;
       while (left > 0.005 && n < 60) {
+        if (skips.has(ym)) { ym = addMonths(ym, 1); continue; }
         const date = ym + '-' + pad2(Math.min(clamp(+d.dueDay, 1, 31), daysInMonth(ym)));
         if (date > last) break;
         const amt = roundCur(Math.min(P, left), d.currency);
@@ -3595,9 +3603,16 @@ function planPanel() {
       : i.first ? `<button type="button" class="pl-ok" data-act="planPay" data-id="${i.id}" aria-label="${esc(t('Record payment'))}" title="${esc(t('Record payment'))}">${ICON.check}</button>` : '<span class="pl-ok off"></span>';
     return `<li data-act="${isPlan ? 'editPlan' : 'editDebt'}" data-id="${i.id}" tabindex="0"><span class="rl-n">${dot(isPlan ? 'var(--pos)' : 'var(--neg)')}<span>${esc(i.name)}</span></span><span class="rl-v ${isPlan ? 'in' : 'neg'}">${i.sign > 0 ? '+' : '−'}${esc(money(i.amount, i.currency, {whole: true}))}</span><span class="rl-s">${i.late ? `<span class="pill warn">${esc(t('Overdue'))}</span> ` : ''}${esc(sub)}</span><span class="rl-d">${esc(fmtDate(i.due).replace(/,? \d{4}$/, ''))}</span>${ok}</li>`;
   };
-  const cols = months.map(m => `<section class="pl-col"><header class="pl-h"><b>${esc(m.ym.slice(0, 4) === cym.slice(0, 4) ? fmtMonthName(m.ym) : fmtMonth(m.ym))}</b><span class="${m.net > 0 ? 'in' : m.net < 0 ? 'neg' : ''}">${m.net ? (m.net > 0 ? '+' : '−') + esc(fmt(Math.abs(m.net))) : '0'}</span></header>
-    ${m.its.length ? `<ul class="rl pl">${m.its.map(row).join('')}</ul>` : `<p class="pl-e">${esc(t('Nothing planned'))}</p>`}
-    <footer class="pl-f"><span>${esc(t('At month end'))}</span><b class="${m.end < 0 ? 'neg' : ''}">${esc(fmt(m.end))}</b></footer></section>`).join('');
+  const mLabel = ym => ym.slice(0, 4) === cym.slice(0, 4) ? fmtMonthName(ym) : fmtMonth(ym);
+  let quiet = [];
+  const cols = months.map(m => {
+    if (!m.its.length) { quiet.push(m.ym); return ''; } /* a month with nothing in it folds into the next column as one line */
+    const note = quiet.length ? `<p class="pl-e">${esc(t('{m}: nothing planned', {m: quiet.map(mLabel).join(', ')}))}</p>` : '';
+    quiet = [];
+    return `<section class="pl-col"><header class="pl-h"><b>${esc(mLabel(m.ym))}</b><span class="${m.net > 0 ? 'in' : m.net < 0 ? 'neg' : ''}">${m.net ? (m.net > 0 ? '+' : '−') + esc(fmt(Math.abs(m.net))) : '0'}</span></header>
+    ${note}<ul class="rl pl">${m.its.map(row).join('')}</ul>
+    <footer class="pl-f"><span>${esc(t('At month end'))}</span><b class="${m.end < 0 ? 'neg' : ''}">${esc(fmt(m.end))}</b></footer></section>`;
+  }).join('');
   const sum4 = [[t('Cash now'), fmt(start), ''], [t('Expected in'), '+' + fmt(inT), 'in'], [t('Payments due'), '−' + fmt(outT), 'neg'], [t('Left at the end of {m}', {m: mName(lastYm)}), fmt(bal), bal < 0 ? 'neg' : '']];
   const strip = `<dl class="pl-sum">${sum4.map(([k, v, c]) => `<div><dt>${esc(k)}</dt><dd class="${c}">${esc(v)}</dd></div>`).join('')}</dl>`;
   return card({title, sub: esc(t('By month. Everyday spending is not included.')), actions: add, cls: 'pl-card', body: strip + `<div class="pl-m">${cols}</div>`});
